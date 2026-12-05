@@ -1,0 +1,143 @@
+.m_my_page {
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
+    padding: 1rem 1rem 1.5rem;
+    color: var(--m-text);
+}
+
+.m_my_info,
+.m_my_preferences {
+    margin: 0 0 1rem;
+    background: var(--m-surface);
+    border: 1px solid var(--m-line);
+    border-radius: 1rem;
+}
+
+.m_my_identity dd {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1.125rem 1rem;
+}
+
+.m_my_avatar,
+.m_my_preference_icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    background: color-mix(in srgb, var(--m-theme) 12%, var(--m-surface));
+    color: var(--m-theme);
+}
+
+.m_my_avatar {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    font-size: 1.25rem;
+    font-weight: 700;
+
+    &::before {
+        content: attr(data-initial);
+    }
+}
+
+.m_my_identity h2,
+.m_my_preferences h2 {
+    margin: 0;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.m_my_identity h2 {
+    font-size: 1.25rem;
+}
+
+.m_my_info dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.m_my_detail {
+    display: grid;
+    grid-template-columns: minmax(5rem, 36%) minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-inline: 1rem;
+    padding-block: 0.6875rem;
+    border-top: 1px solid var(--m-line);
+
+    dt {
+        color: color-mix(in srgb, var(--m-muted) 65%, var(--m-text));
+        font-weight: 500;
+    }
+}
+
+.m_my_preferences h2 {
+    padding: 1rem 1rem 0.5rem;
+    font-size: 1.0625rem;
+}
+
+.m_my_preference {
+    margin-inline: 1rem;
+
+    + .m_my_preference {
+        border-top: 1px solid var(--m-line);
+    }
+}
+
+.m_my_preference_button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.625rem 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: start;
+
+    &:focus-visible {
+        outline: 2px solid var(--m-theme);
+        outline-offset: 2px;
+        border-radius: 0.5rem;
+    }
+}
+
+.m_my_preference_icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.625rem;
+}
+
+.m_my_preference_text {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.m_my_preference_label {
+    font-weight: 600;
+}
+
+.m_my_preference_value,
+.m_my_chevron {
+    color: color-mix(in srgb, var(--m-muted) 65%, var(--m-text));
+    font-size: 0.875rem;
+}
+
+[dir="rtl"] .m_my_chevron {
+    transform: scaleX(-1);
+}
+
+.m_my_preference_footer {
+    padding: 0.75rem 1rem 1rem;
+
+    .btn {
+        width: 100%;
+        min-height: 2.75rem;
+        border-radius: 0.625rem;
+    }
+}

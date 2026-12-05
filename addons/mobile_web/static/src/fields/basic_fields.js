@@ -1,4 +1,4 @@
-import { Component, markup, proxy, signal, useProps, xml } from "@odoo/owl";
+import { Component, markup, proxy, signal, t, useProps, xml } from "@odoo/owl";
 import { mobileFieldRegistry } from "@mobile_web/views/registries";
 import { fieldProps, displayOrEmpty } from "@mobile_web/fields/field_utils";
 import { MobileSelectSheet } from "@mobile_web/widgets/select_sheet/select_sheet";
@@ -10,6 +10,12 @@ import { deserializeDate, deserializeDateTime, serializeDateTime } from "@web/co
 import { formatDate, formatDateTime, formatFloat, formatInteger, formatMonetary } from "@web/views/fields/formatters";
 import { InvalidNumberError, parseFloat, parseInteger } from "@web/views/fields/parsers";
 import { useInputField } from "@web/views/fields/input_field_hook";
+import { evaluateExpr } from "@web/core/data/py_js/py";
+import { HtmlField as WebHtmlField, htmlField } from "@html_editor/fields/html_field";
+import { Dialog } from "@web/core/dialogs/dialog/dialog";
+import { useService } from "@web/core/utils/hooks";
+import { _t } from "@web/core/data/l10n/translation";
+import { FieldRecordAdapter } from "@mobile_web/fields/field_record";
 
 // -----------------------------------------------------------------------------
 // char / email / url / phone
@@ -90,23 +96,114 @@ export class TextField extends Component {
 }
 mobileFieldRegistry.add("text", TextField);
 
-/**
- * html 字段: 表单中只读展示清理后的富文本(标题、列表、表格、链接、图片);
- * 列表与看板单元格中只显示纯文本. 富文本的编辑需要编辑器, 移动端在电脑端编辑.
- */
+class MobileHtmlEditor extends Component {
+    static components = { Dialog, WebHtmlField };
+    static template = xml`
+        <t t-name="mobile_web.MobileHtmlEditor">
+            <Dialog title="this.props.title" fullscreen="true">
+                <div class="m_rich_text_editor">
+                    <WebHtmlField t-props="this.editorProps"/>
+                </div>
+                <t t-set-slot="footer">
+                    <button type="button" class="btn btn-primary" t-att-disabled="this.state.applying"
+                            t-on-click="this.apply">Apply</button>
+                    <button type="button" class="btn btn-secondary" t-att-disabled="this.state.applying"
+                            t-on-click="this.props.close">Cancel</button>
+                </t>
+            </Dialog>
+        </t>
+    `;
+    props = useProps({
+        title: t.string(),
+        name: t.string(),
+        field: t.object(),
+        attrs: t.object(),
+        resModel: t.string(),
+        resId: t.number(),
+        value: t.string(),
+        close: t.function(),
+        onApply: t.function(),
+    });
+    notification = useService("notification");
+    state = proxy({ applying: false, data: {} });
+
+    setup() {
+        const { name, field, resModel, resId, value } = this.props;
+        this.state.data[name] = value;
+        this.record = new FieldRecordAdapter({
+            getRecord: () => ({
+                data: this.state.data,
+                fields: { [name]: field },
+                resId,
+                isNew: !resId,
+            }),
+            onFieldChange: (key, html) => { this.state.data[key] = html; },
+            resModel,
+        });
+    }
+
+    get editorProps() {
+        const { attrs, name } = this.props;
+        const options = {
+            ...(attrs.options ? evaluateExpr(attrs.options) : {}),
+            allowAttachmentCreation: false,
+            allowMediaDocuments: false,
+            allowVideo: false,
+            collaborative: false,
+            embedded_components: false,
+        };
+        return { ...htmlField.extractProps({ attrs, options, viewType: "form" }), name, record: this.record };
+    }
+
+    async apply() {
+        if (this.state.applying) {
+            return;
+        }
+        this.state.applying = true;
+        try {
+            await this.record.flushEditorChanges();
+            if (this.state.data[this.props.name] !== this.props.value) {
+                await this.props.onApply(this.state.data[this.props.name]);
+            }
+            this.props.close();
+        } catch {
+            this.notification.add(_t("Could not apply the rich text changes."), { type: "danger" });
+        } finally {
+            this.state.applying = false;
+        }
+    }
+}
+
+/** 表单在全屏编辑富文本，列表和看板继续显示纯文本。 */
 export class HtmlField extends Component {
     texts = fieldTexts;
+    dialog = useService("dialog");
     static template = xml`
         <t t-name="mobile_web.HtmlField">
             <p t-if="this.props.compact" class="m_field_value m_field_multiline"><t t-esc="this.plainText"/></p>
             <t t-else="">
                 <div t-if="this.html" class="m_field_html"><t t-out="this.content"/></div>
                 <span t-elif="this.props.readonly" class="m_field_value m_field_empty"><t t-esc="this.texts.none"/></span>
-                <p t-if="!this.props.readonly" class="m_field_hint"><t t-esc="this.texts.editRichTextOnDesktop"/></p>
+                <button t-if="!this.props.readonly" type="button" class="btn btn-secondary"
+                        aria-haspopup="dialog" t-on-click="this.openEditor">Edit rich text</button>
             </t>
         </t>
     `;
     props = useProps(fieldProps);
+
+    openEditor() {
+        const { name, field, attrs, record, resModel } = this.props;
+        this.dialog.add(MobileHtmlEditor, {
+            title: attrs.string || field.string || _t("Edit rich text"),
+            name,
+            field,
+            attrs,
+            resModel,
+            resId: record.resId > 0 ? record.resId : 0,
+            value: this.rawValue,
+            onApply: (value) => this.props.onChange(value),
+        });
+    }
 
     get rawValue() {
         return this.props.record.data[this.props.name] || "";

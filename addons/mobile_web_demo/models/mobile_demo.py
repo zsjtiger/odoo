@@ -143,6 +143,9 @@ class MobileDemoItem(models.Model):
     # --- files and structured data ---
     image = fields.Binary(string="Image", attachment=True)
     attachment = fields.Binary(string="Attachment")
+    signature = fields.Binary(string="Signature", attachment=True)
+    pdf_document = fields.Binary(string="PDF document", attachment=True)
+    pdf_filename = fields.Char(string="PDF filename")
     payload = fields.Json(string="Payload")
 
     @api.depends('line_ids.amount')

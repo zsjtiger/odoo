@@ -1,0 +1,67 @@
+.m_navbar_notification_badge {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 1px;
+    min-width: 1.05rem;
+    padding-inline: 0.1875rem;
+    border: 2px solid $theme-color;
+    border-radius: 1rem;
+    background: var(--m-danger);
+    color: white;
+    font-size: 0.6875rem;
+    line-height: 1.05rem;
+    text-align: center;
+}
+
+.m_notifications {
+    max-width: 40rem;
+    margin-inline: auto;
+}
+
+.m_notifications_filters,
+.m_notification_meta {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.m_notifications_filters {
+    margin-bottom: 1rem;
+}
+
+.m_notifications_list {
+    display: grid;
+    gap: 0.625rem;
+    padding: 0;
+    list-style: none;
+}
+
+.m_notification_item {
+    padding: 0.875rem;
+    border: 1px solid var(--m-line);
+    border-radius: 0.75rem;
+    overflow-wrap: anywhere;
+
+    &.is-unread {
+        border-inline-start: 3px solid var(--m-theme);
+    }
+
+    .btn {
+        margin-top: 0.625rem;
+    }
+}
+
+.m_notification_meta {
+    justify-content: space-between;
+    align-items: baseline;
+
+    time {
+        color: var(--m-muted);
+        font-size: 0.8125rem;
+    }
+}
+
+.m_notification_body {
+    margin-top: 0.375rem;
+    white-space: pre-line;
+}

@@ -12,15 +12,14 @@ AI session as in the web client, so conversations and tools behave the same and 
 between both clients.
     """,
     'version': '1.1',
-    'depends': ['mobile_web', 'ai'],
+    'depends': ['mobile_web', 'ai_fields'],
     'data': [
         'data/mobile_ai_pages.xml',
     ],
     'assets': {
-        # mobile_web 的移动端包移除了桌面端的一些资源(表情选择器、日历视图等), 但 mail 与 ai 的
+        # mobile_web 的移动端包移除了桌面端的日历视图，但 mail 与 ai 的
         # 前端代码依赖它们. 安装 ai 时在这里补回, 否则移动端无法启动(mail.store 等服务缺失).
         'mobile_web.assets_web_backend': [
-            'web/static/src/core/components/emoji_picker/**/*',
             'web/static/src/views/calendar/**/*',
         ],
         'mobile_web.assets_backend': [

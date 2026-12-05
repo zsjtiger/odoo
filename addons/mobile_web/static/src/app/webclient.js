@@ -3,6 +3,7 @@ import { Component, xml, onMounted, onWillUnmount, proxy } from "@odoo/owl";
 
 // odoo web core
 import { localization } from "@web/core/data/l10n/localization";
+import { OverlayContainer } from "@web/core/components/overlay/overlay_container";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { routerBus } from "@web/core/services/browser/router";
 import { router } from "@mobile_web/core/browser/router";
@@ -21,6 +22,7 @@ export class MobileWebClient extends Component {
                 <MobileNavBar/>
                 <MobileActionContainer/>
                 <MobileToast/>
+                <OverlayContainer/>
 
                 <!-- TODO: 错误处理目前只是在webclient展示一个div，后续可能需要封装为弹窗？ -->
                 <t t-if="this.state.error">
@@ -33,6 +35,7 @@ export class MobileWebClient extends Component {
         MobileNavBar,
         MobileActionContainer,
         MobileToast,
+        OverlayContainer,
     };
 
     setup() {

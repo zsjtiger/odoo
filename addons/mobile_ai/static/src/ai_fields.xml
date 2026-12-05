@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mobile_ai.Prompt" t-inherit="ai.AiPrompt" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_ai_prompt')]" position="before">
+            <div class="m_ai_editor_actions">
+                <button t-if="this.props.model" type="button" class="btn btn-secondary"
+                        t-on-mousedown.prevent="" t-on-click="this.insertField">Insert field</button>
+                <button t-if="this.props.comodel" type="button" class="btn btn-secondary"
+                        t-on-mousedown.prevent="" t-on-click="this.insertRecords">Insert records</button>
+            </div>
+        </xpath>
+    </t>
+    <t t-name="mobile_ai.FieldSelector" t-inherit="html_editor.HtmlField" t-inherit-mode="primary">
+        <xpath expr="//t[@t-if='!this.sandboxedPreview']" position="inside">
+            <div class="m_ai_editor_actions" t-if="!this.state.showCodeView">
+                <button type="button" class="btn btn-secondary"
+                        t-on-mousedown.prevent="" t-on-click="this.insertField">Insert field</button>
+            </div>
+        </xpath>
+    </t>
+</templates>

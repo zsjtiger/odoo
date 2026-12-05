@@ -1,11 +1,12 @@
 import { KeepLast } from "@web/core/utils/concurrency";
 import { _t } from "@web/core/data/l10n/translation";
 
-import { router as _router } from "@mobile_web/core/browser/router";
+import { browser } from "@web/core/services/browser/browser";
+import { router as _router, pushMobileRoute } from "@mobile_web/core/browser/router";
 import { asComponent } from "@mobile_web/core/env";
 import { mobilePageRegistry } from "@mobile_web/pages/shared/page_registry";
 import { MobileActWindowController } from "@mobile_web/views/act_window/act_window_controller";
-import { buildRouteState } from "@mobile_web/actions/action_utils";
+import { buildRouteState, getActionViews, getStateAction } from "@mobile_web/actions/action_utils";
 import { loadAction, loadPageActions } from "@mobile_web/actions/action_loader";
 import { notify } from "@mobile_web/core/notification";
 
@@ -99,6 +100,21 @@ const DEFAULT_DEPS = {
 export function makeMobileActionManager(env, router = _router, deps = DEFAULT_DEPS) {
     /** @type {Action} 记录一下当前正在展示的action */
     let currentAction;
+
+    function goBack() {
+        if (!env.bus.dispatchEvent(new Event("MOBILE_NAVIGATION:BACK", { cancelable: true }))) {
+            return;
+        }
+        if (router.current._mobileCanGoBack) {
+            return browser.history.back();
+        }
+        const canOpenList = router.current.resId && currentAction?.type === "ir.actions.act_window"
+            && getActionViews(currentAction)[0][1] !== "form";
+        return doAction(canOpenList ? getStateAction(currentAction) : "home", {
+            resId: false,
+            replaceRoute: true,
+        });
+    }
 
     // ---------------------------------------------------------------------------
     // public API
@@ -234,12 +250,14 @@ export function makeMobileActionManager(env, router = _router, deps = DEFAULT_DE
         // 1. 触发ActionContainer更新
         env.bus.trigger("ACTION_MANAGER:UPDATE", actionContainerInfo);
 
+        currentAction = action;
+        pushState(action, false, options.replaceRoute);
+
         // 2. 触发NavBar Title更新
         env.bus.trigger("NAVBAR_TITLE:UPDATE", {
             title: mobilePageName ? mobilePageName : `Page-${mobilePageId}`,
         });
 
-        pushState(action);
     };
 
     /**
@@ -267,12 +285,14 @@ export function makeMobileActionManager(env, router = _router, deps = DEFAULT_DE
         // 1. 触发ActionContainer更新
         env.bus.trigger("ACTION_MANAGER:UPDATE", actionContainerInfo);
 
+        currentAction = action;
+        pushState(action, resId, options.replaceRoute);
+
         // 2. 触发NavBar Title更新
         env.bus.trigger("NAVBAR_TITLE:UPDATE", {
             title: action.display_name ? action.display_name : 'CrossNow',
         });
 
-        pushState(action, resId);
     };
 
     // ---------------------------------------------------------------------------
@@ -287,8 +307,8 @@ export function makeMobileActionManager(env, router = _router, deps = DEFAULT_DE
      * @param {Action} action
      * @param {number|string|false} [resId]
      */
-    function pushState(action, resId = false) {
-        router.pushState(buildRouteState(action, resId));
+    function pushState(action, resId = false, replace = false) {
+        pushMobileRoute(buildRouteState(action, resId), { replace, targetRouter: router });
     };
 
     // ---------------------------------------------------------------------------
@@ -297,6 +317,7 @@ export function makeMobileActionManager(env, router = _router, deps = DEFAULT_DE
 
     return {
         doAction,
+        goBack,
     };
 };
 

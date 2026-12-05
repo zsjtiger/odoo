@@ -976,5 +976,212 @@ msgstr "搜索地址"
 msgid "The %s is missing or out of range."
 msgstr "%s 缺失或超出范围。"
 
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/core/texts.js:0
 msgid "Select record type"
 msgstr "选择记录类型"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/pages/my/my_page.js:0
+msgid "Preferences"
+msgstr "个人偏好"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/pages/my/my_page.js:0
+msgid "Language"
+msgstr "语言"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/pages/my/my_page.js:0
+msgid "Time zone"
+msgstr "时区"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/pages/my/my_page.js:0
+msgid "Notification delivery"
+msgstr "通知接收方式"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/pages/my/my_page.js:0
+msgid "Not set"
+msgstr "未设置"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/pages/my/my_page.js:0
+msgid "Save preferences"
+msgstr "保存偏好"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/pages/my/my_page.js:0
+msgid "Preferences saved"
+msgstr "偏好已保存"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/pages/my/my_page.js:0
+msgid "Could not load preferences."
+msgstr "无法加载个人偏好。"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/pages/my/my_page.js:0
+msgid "Could not save preferences. Please try again."
+msgstr "无法保存个人偏好，请重试。"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/fields/barcode_field.js:0
+msgid "Scan barcode"
+msgstr "扫描条码"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/fields/barcode_field.js:0
+msgid "Barcode"
+msgstr "条码"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/fields/barcode_field.js:0
+msgid "Find record"
+msgstr "查找记录"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/fields/barcode_field.js:0
+msgid "Scan"
+msgstr "扫码"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/fields/barcode_field.js:0
+msgid "Choose matching record"
+msgstr "选择匹配的记录"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/fields/barcode_field.js:0
+msgid "No matching record was found for this barcode."
+msgstr "未找到与该条码匹配的记录。"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/fields/barcode_field.js:0
+msgid "Could not look up the barcode. Please try again."
+msgstr "无法查询条码，请重试。"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/fields/basic_fields.js:0
+msgid "Apply"
+msgstr "应用"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/fields/basic_fields.js:0
+msgid "Edit rich text"
+msgstr "编辑富文本"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/fields/basic_fields.js:0
+msgid "Could not apply the rich text changes."
+msgstr "无法应用富文本修改。"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Notifications"
+msgstr "通知"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Notification"
+msgstr "通知"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Filter notifications"
+msgstr "筛选通知"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Unread"
+msgstr "未读"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "All"
+msgstr "全部"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Could not load notifications."
+msgstr "无法加载通知。"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "No notifications to show."
+msgstr "暂无通知。"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Mark as read"
+msgstr "标为已读"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Loading notifications…"
+msgstr "正在加载通知…"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Load more"
+msgstr "加载更多"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Your notifications are delivered by email."
+msgstr "你当前通过电子邮件接收通知。"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Open preferences"
+msgstr "打开个人偏好"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/notifications/notifications.js:0
+msgid "Could not mark the notification as read."
+msgstr "无法将通知标为已读。"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/navbar/navbar.js:0
+msgid "Back"
+msgstr "返回"
+
+#. module: mobile_web
+#. odoo-javascript
+#: code:addons/mobile_web/static/src/layout/navbar/navbar.js:0
+msgid "Home"
+msgstr "首页"

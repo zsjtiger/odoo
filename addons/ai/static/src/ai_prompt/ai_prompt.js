@@ -30,6 +30,7 @@ export class AiPrompt extends Component {
         onChange: t.function().optional(),
         placeholder: t.string().optional(),
         prompt: t.string(),
+        record: t.object().optional(),
         readonly: t.boolean().optional(),
         aiFieldPath: t.string().optional(),
         missingRecordsWarning: t.string().optional(),
@@ -93,7 +94,7 @@ export class AiPrompt extends Component {
             aiFieldPath: this.props.aiFieldPath,
             fieldSelectorResModel: this.props.model,
             getRecordInfo: () => {
-                const { resModel, resId } = this.props.record;
+                const { resModel, resId } = this.props.record || {};
                 return { resModel, resId };
             },
             onChange: () => this.onChange(),

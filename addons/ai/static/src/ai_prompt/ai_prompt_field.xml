@@ -10,6 +10,7 @@
             missingRecordsWarning="this.props.showMissingRecordsWarning ? this.missingRecordsMessage : undefined"
             placeholder="this.props.placeholder"
             prompt="this.prompt"
+            record="this.props.record"
             readonly="this.props.readonly"
             aiFieldPath="this.updatedFieldName"
             domain="this.props.recordSelectorDomain"/>

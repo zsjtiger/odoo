@@ -12,6 +12,10 @@ export function getFieldWidget(attrs, field) {
     if (attrs.widget && mobileFieldRegistry.contains(attrs.widget)) {
         return mobileFieldRegistry.get(attrs.widget);
     }
+    const aiWidget = field.type === "many2many" ? "ai_many2many_tags" : `ai_${field.type}`;
+    if (!attrs.widget && field.ai && mobileFieldRegistry.contains(aiWidget)) {
+        return mobileFieldRegistry.get(aiWidget);
+    }
     if (mobileFieldRegistry.contains(field.type)) {
         return mobileFieldRegistry.get(field.type);
     }

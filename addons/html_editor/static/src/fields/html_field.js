@@ -144,6 +144,10 @@ export class HtmlField extends Component {
             }
         });
 
+        // Record adapters without attachment lifecycle hooks can still host the text editor.
+        if (!model.hooks) {
+            return;
+        }
         const onRecordDiscarded = model.hooks.onRecordDiscarded;
         const onWillSaveRecord = model.hooks.onWillSaveRecord;
         const onRecordSaved = model.hooks.onRecordSaved;

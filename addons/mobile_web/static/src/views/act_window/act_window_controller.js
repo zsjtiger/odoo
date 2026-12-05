@@ -2,7 +2,7 @@ import { Component, onWillStart, onWillUpdateProps, proxy, t, useProps, xml } fr
 import { useService } from "@web/core/utils/hooks";
 import { makeContext } from "@web/core/data/context";
 import { evaluateExpr } from "@web/core/data/py_js/py";
-import { router as _router } from "@mobile_web/core/browser/router";
+import { pushMobileRoute } from "@mobile_web/core/browser/router";
 import { buildRouteState, getActionViews, hasFormView } from "@mobile_web/actions/action_utils";
 import { mobileViewRegistry } from "@mobile_web/views/registries";
 import { fieldTexts } from "@mobile_web/core/texts";
@@ -242,7 +242,7 @@ export class MobileActWindowController extends Component {
             return {
                 ...common,
                 resId: this.state.resId,
-                onSaved: (resId) => this._onSelectRecord(resId),
+                onSaved: (resId) => this._onSelectRecord(resId, { replace: true }),
                 onDiscard: () => window.history.back(),
             };
         }
@@ -507,13 +507,13 @@ export class MobileActWindowController extends Component {
      *
      * @param {number} resId
      */
-    _onSelectRecord(resId) {
+    _onSelectRecord(resId, options) {
         if (!hasFormView(this.props.action)) {
             return;
         }
         this.context = this.baseContext;
         this._switchToForm(resId);
-        this._pushRouteState(resId);
+        this._pushRouteState(resId, options);
         this._setNavbarTitle(this.props.action.display_name || "CrossNow");
     }
 
@@ -541,8 +541,8 @@ export class MobileActWindowController extends Component {
     /**
      * 同步路由状态, resId 为 "new" 表示新建
      */
-    _pushRouteState(resId) {
-        _router.pushState(buildRouteState(this.props.action, resId));
+    _pushRouteState(resId, options) {
+        pushMobileRoute(buildRouteState(this.props.action, resId), options);
     }
 
     _setNavbarTitle(title) {

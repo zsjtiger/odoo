@@ -1,35 +1,67 @@
 .m_navbar {
-    position: relative;
-    height: 40px;
-    background-color: $theme-color;
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 12px;
+    min-block-size: 60px;
+    padding-inline: 12px;
+    background: $theme-color;
+    color: $white-color;
 
     .m_navbar_title {
-        color: $white-color;
-        height: 40px;
-        line-height: 40px;
-        text-align: center;
+        flex: 1;
+        min-inline-size: 0;
+        overflow: hidden;
+        color: inherit;
+        font-size: 1rem;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    .m_navbar_return_home {
-        height: 40px;
-        width: 40px;
-
-        position: absolute;
-        right: 0px;
-        top: 0px;
-
+    .m_navbar_actions {
         display: flex;
+        flex: 0 0 auto;
         align-items: center;
-        justify-content: center;
+        gap: 2px;
+    }
 
-        .return_home_icon {
-            width: 20px;
-            height: 20px;
-            fill: $white-color;
+    button {
+        position: relative;
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        inline-size: 44px;
+        block-size: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: inherit;
+
+        &:active {
+            background: rgba(white, 0.16);
+        }
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
         }
     }
-}
 
-.m_navbar_spacer {
-    width: 40px;
+    .m_navbar_back {
+        background: rgba(white, 0.12);
+
+        &:active {
+            background: rgba(white, 0.22);
+        }
+
+        &:dir(rtl) svg {
+            transform: scaleX(-1);
+        }
+    }
+
+    .m_navbar_notifications {
+        font-size: 1.25rem;
+    }
 }

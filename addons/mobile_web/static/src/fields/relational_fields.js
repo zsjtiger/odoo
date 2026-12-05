@@ -36,7 +36,7 @@ function pairName(pair) {
 /**
  * 按关键字搜索关联模型, 使用服务端的 name_search
  */
-function makeNameSearch(orm, relation, context) {
+export function makeNameSearch(orm, relation, context) {
     return async (text, args = []) => {
         // Odoo 20 name_search takes the domain as `domain` (not `args`)
         const results = await orm.call(relation, "name_search", [], {
@@ -64,16 +64,19 @@ function toEvalValue(value) {
  * 多对一字段的域, 允许引用记录上的其他字段 (如 Studio 配置的依赖字段)
  * 引用的字段未加载时无法求值, 此时不做过滤
  */
-function getM2ODomain(field, record) {
-    if (typeof field.domain !== "string") {
-        return field.domain || [];
+export function getM2ODomain(field, record, domain = field.domain, strict = false) {
+    if (typeof domain !== "string") {
+        return domain || [];
     }
     const evalContext = Object.fromEntries(
         Object.entries(record.data).map(([name, value]) => [name, toEvalValue(value)])
     );
     try {
-        return new Domain(evaluateExpr(field.domain, evalContext)).toList();
-    } catch {
+        return new Domain(evaluateExpr(domain, { ...evalContext, context: record.context || {} })).toList();
+    } catch (error) {
+        if (strict) {
+            throw error;
+        }
         return [];
     }
 }
@@ -101,8 +104,18 @@ export class Many2oneField extends Component {
     state = proxy({ open: false });
 
     setup() {
-        const nameSearch = makeNameSearch(this.orm, this.props.field.relation, {});
-        this.search = (text) => nameSearch(text, getM2ODomain(this.props.field, this.props.record));
+        const { field, record, attrs } = this.props;
+        const barcode = attrs.widget === "many2one_barcode";
+        const nameSearch = makeNameSearch(this.orm, field.relation, barcode ? record.context || {} : {});
+        this.search = (text) => {
+            let domain;
+            try {
+                domain = getM2ODomain(field, record, barcode ? attrs.domain || field.domain : field.domain, barcode);
+            } catch {
+                return [];
+            }
+            return nameSearch(text, domain);
+        };
         // the value depends on another field: it is cleared as soon as that field changes
         let lastDependencyKey;
         useEffect(() => {

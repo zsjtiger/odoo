@@ -72,7 +72,7 @@ test("html in a list cell shows plain text only", async () => {
     expect(queryOne(".m_field_value")).toHaveText("Bold text");
 });
 
-test("html shows the desktop hint when editable", async () => {
+test("html offers the rich text editor when editable", async () => {
     await mountWithCleanup(HtmlField, { props: htmlProps("<p>a</p>", { readonly: false }) });
-    expect(queryOne(".m_field_hint")).toHaveText("Edit rich text on the desktop");
+    expect(queryOne("button[aria-haspopup='dialog']")).toHaveText("Edit rich text");
 });

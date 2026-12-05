@@ -1,3 +1,4 @@
+import { browser } from "@web/core/services/browser/browser";
 import { omit } from "@web/core/utils/objects";
 import { isNumeric } from "@web/core/utils/strings";
 import { router as _router, startRouter } from '@web/core/services/browser/router';
@@ -160,3 +161,17 @@ _router.hideKeyFromUrl('_isMobile');
 
 /** @type {Router} */
 export const router = _router;
+
+_router.hideKeyFromUrl("_mobileCanGoBack");
+
+export function pushMobileRoute(state, { replace = false, targetRouter = router } = {}) {
+    const current = targetRouter.current;
+    const initialized = current._mobileCanGoBack !== undefined;
+    const samePage = current.action === state.action && current.resId === state.resId;
+    const canGoBack = current._mobileCanGoBack ?? browser.history.state?.nextState?._mobileCanGoBack ?? false;
+    const update = replace || !initialized ? "replaceState" : "pushState";
+    (targetRouter[update] || targetRouter.pushState)(
+        { ...state, resId: state.resId, _mobileCanGoBack: canGoBack || (initialized && !replace && !samePage) },
+        { sync: true }
+    );
+}

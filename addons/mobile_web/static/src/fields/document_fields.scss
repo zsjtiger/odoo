@@ -1,0 +1,23 @@
+.m_signature_field,
+.m_pdf_actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.m_signature_field > .o_signature {
+    max-inline-size: 100% !important;
+    object-fit: contain;
+}
+
+.m_pdf_preview_body {
+    display: flex;
+}
+
+.m_pdf_preview {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+}

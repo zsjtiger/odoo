@@ -7,6 +7,7 @@ import { missingRequiredNames } from "@mobile_web/views/form/modifiers";
 import { parseArch } from "@mobile_web/views/arch";
 import { FieldRecordAdapter } from "@mobile_web/fields/field_record";
 import { MobileRecord } from "@mobile_web/views/record";
+import { serializeForServer } from "@mobile_web/views/record_model";
 import { fieldProps } from "@mobile_web/fields/field_utils";
 
 // 新增明细的临时 id 使用负数(与 one2many 一致, 保存时转换为 [0, 0, values] 命令)
@@ -106,6 +107,10 @@ export class One2manyFormField extends One2manyField {
                     record: new FieldRecordAdapter({
                         getRecord: () => record,
                         onFieldChange: async (name, value) => this.onLineChange(id, name, value),
+                        onFieldsChange: async (values) => this.onLineFieldsChange(id, values),
+                        getChanges: () => this.getLineChanges(id),
+                        resModel: this.props.field.relation,
+                        context: this.props.record.context,
                     }),
                     invalid: [],
                     onChange: (name, value) => this.onLineChange(id, name, value),
@@ -132,7 +137,26 @@ export class One2manyFormField extends One2manyField {
     }
 
     onLineChange(id, name, value) {
-        const edits = { ...this.state.edits, [id]: { ...(this.state.edits[id] || {}), [name]: value } };
+        this.onLineFieldsChange(id, { [name]: value });
+    }
+
+    getLineChanges(id) {
+        const values = id < 0 ? this.lineData(id) : this.state.edits[id] || {};
+        const changes = {};
+        for (const [name, value] of Object.entries(values)) {
+            const field = this.schema.fields[name];
+            if (field && !field.readonly) {
+                const serialized = serializeForServer(field, value);
+                if (serialized !== undefined) {
+                    changes[name] = serialized;
+                }
+            }
+        }
+        return changes;
+    }
+
+    onLineFieldsChange(id, values) {
+        const edits = { ...this.state.edits, [id]: { ...this.state.edits[id], ...values } };
         this.commit(this.state.pairs, edits);
     }
 

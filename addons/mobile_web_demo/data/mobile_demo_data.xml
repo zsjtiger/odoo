@@ -11,9 +11,11 @@
 
     <record id="mobile_demo_partner_a" model="res.partner">
         <field name="name">Demo Partner Alpha</field>
+        <field name="barcode">MOBILE-DEMO-ALPHA</field>
     </record>
     <record id="mobile_demo_partner_b" model="res.partner">
         <field name="name">Demo Partner Beta</field>
+        <field name="barcode">MOBILE-DEMO-BETA</field>
     </record>
     <record id="mobile_demo_partner_c" model="res.partner">
         <field name="name">Demo Partner Delta</field>

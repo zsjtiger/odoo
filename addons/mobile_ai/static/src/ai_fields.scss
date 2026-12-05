@@ -1,0 +1,30 @@
+.m_ai_field,
+.m_ai_editor,
+.m_ai_schema {
+    min-width: 0;
+    width: 100%;
+}
+
+.m_ai_compute {
+    margin-top: 0.5rem;
+}
+
+.m_ai_editor_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.m_ai_schema {
+    overflow-x: auto;
+}
+
+.m_ai_schema .o_ai_json_schema {
+    min-width: 36rem;
+}
+
+.m_ai_schema_readonly {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

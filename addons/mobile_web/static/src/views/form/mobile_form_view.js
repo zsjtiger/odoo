@@ -1,5 +1,5 @@
 import { Component, onWillStart, proxy, t, useProps, xml } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/data/l10n/translation";
 import { mobileViewRegistry } from "@mobile_web/views/registries";
 import { parseArch, collectFieldNames } from "@mobile_web/views/arch";
@@ -11,6 +11,7 @@ import { FormBlocks } from "@mobile_web/views/form/form_blocks";
 import { FieldRecordAdapter } from "@mobile_web/fields/field_record";
 import { Button } from "@mobile_web/widgets/button/button";
 import { buttonItems, collectButtons, runRecordButton } from "@mobile_web/actions/record_buttons";
+import { envOf } from "@mobile_web/core/env";
 import { notify } from "@mobile_web/core/notification";
 
 /**
@@ -44,7 +45,7 @@ export class MobileFormView extends Component {
                 </div>
                 <FormBlocks blocks="this.blocks" record="this.fieldRecord" resModel="this.props.resModel" readonly="!this.state.editing" invalid="this.state.invalid" onFieldChange="this.onFieldChange"/>
                 <div t-if="this.state.editing" class="m_form_footer">
-                    <span class="m_form_status" t-if="this.state.record.isDirty"><t t-esc="this.texts.unsaved"/></span>
+                    <span class="m_form_status" t-if="this.hasChanges"><t t-esc="this.texts.unsaved"/></span>
                     <div class="m_form_footer_actions">
                         <div class="m_form_header_buttons" t-if="this.headerItems.length">
                             <Button t-foreach="this.headerItems" t-as="item" t-key="item.key" label="item.label" onClick="item.run"/>
@@ -81,7 +82,7 @@ export class MobileFormView extends Component {
     notification = useService("notification");
     mobileAction = useService("mobileAction");
     // editing: 编辑模式 (新建记录总是编辑模式); invalid: 保存时必填但未填写的字段
-    state = proxy({ record: null, saving: false, error: null, editing: false, invalid: [] });
+    state = proxy({ record: null, saving: false, error: null, editing: false, editorDirty: false, invalid: [] });
 
     setup() {
         const root = parseArch(this.props.arch);
@@ -99,18 +100,35 @@ export class MobileFormView extends Component {
         this.fieldRecord = new FieldRecordAdapter({
             getRecord: () => this.state.record,
             onFieldChange: (name, value) => this.onFieldChange(name, value),
+            onFieldsChange: (values) => this.onFieldsChange(values),
+            resModel: this.props.resModel,
+            context: this.props.context,
+        });
+        useBus(this.fieldRecord.model.bus, "FIELD_IS_DIRTY", ({ detail }) => {
+            this.state.editorDirty = detail;
+        });
+        useBus(envOf(this).bus, "MOBILE_NAVIGATION:BACK", (event) => {
+            if (this.state.saving || (this.state.record && this.hasChanges)) {
+                event.preventDefault();
+                notify(this.notification, this.texts.saveFirst, { type: "warning" });
+            }
         });
         onWillStart(() => this.load());
     }
 
     get saveDisabled() {
-        return this.state.saving || (!this.state.record.isDirty && !this.state.record.isNew);
+        return this.state.saving || (!this.hasChanges && !this.state.record.isNew);
+    }
+
+    get hasChanges() {
+        return this.state.editorDirty || this.state.record.isDirty;
     }
 
     /**
      * 读取已有记录, 或为新建记录计算默认值
      */
     async load() {
+        this.state.editorDirty = false;
         this.state.error = null;
         try {
             if (this.props.resId) {
@@ -160,13 +178,18 @@ export class MobileFormView extends Component {
         return data;
     }
 
-    onFieldChange = async (name, value) => {
-        this.state.record.update(name, value);
-        this.state.invalid = this.state.invalid.filter((invalidName) => invalidName !== name);
-        if (this.props.fields[name]) {
-            await this.applyOnchange([name]);
+    onFieldChange = (name, value) => this.onFieldsChange({ [name]: value });
+
+    async onFieldsChange(values) {
+        for (const [name, value] of Object.entries(values)) {
+            this.state.record.update(name, value);
         }
-    };
+        this.state.invalid = this.state.invalid.filter((name) => !Object.hasOwn(values, name));
+        const triggerFields = Object.keys(values).filter((name) => this.props.fields[name]);
+        if (triggerFields.length) {
+            await this.applyOnchange(triggerFields);
+        }
+    }
 
     /**
      * 调用服务端 onchange, 把返回的值写回界面(并视为改动, 保存时一并提交)
@@ -254,21 +277,22 @@ export class MobileFormView extends Component {
 
     async onSave() {
         const record = this.state.record;
-        if (!record.isDirty && !record.isNew) {
-            return;
-        }
-        const missing = this.missingRequired();
-        if (missing.length) {
-            this.state.invalid = missing;
-            return;
-        }
-        this.state.invalid = [];
         this.state.saving = true;
         try {
+            await this.fieldRecord.flushEditorChanges();
+            if (!record.isDirty && !record.isNew) {
+                this.state.editorDirty = false;
+                return;
+            }
+            this.state.invalid = this.missingRequired();
+            if (this.state.invalid.length) {
+                return;
+            }
             const wasNew = record.isNew;
             const saved = await this.model.saveRecord(record.resId, { ...record.changes }, this.fieldNames);
             record.reset(saved.id, toUIData(this.props.fields, saved, this.fieldNames));
             this.state.editing = false;
+            this.state.editorDirty = false;
             notify(this.notification, this.texts.saved, { type: "success" });
             if (wasNew) {
                 this.props.onSaved(saved.id);
@@ -300,7 +324,7 @@ export class MobileFormView extends Component {
      * 执行头部按钮. 有未保存的修改时先提示保存, 避免按钮基于旧数据执行
      */
     async runButton(node) {
-        if (this.state.record.isDirty) {
+        if (this.hasChanges) {
             notify(this.notification, this.texts.saveFirst, { type: "warning" });
             return;
         }

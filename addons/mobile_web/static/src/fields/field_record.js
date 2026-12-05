@@ -11,10 +11,18 @@ export class FieldRecordAdapter {
      * @param {Object} options
      * @param {() => import("@mobile_web/views/record").MobileRecord} options.getRecord 取当前记录
      * @param {(name: string, value: any) => Promise<void>} options.onFieldChange 字段值变化的入口
+     * @param {(values: Object) => Promise<void>} [options.onFieldsChange] 同时更新相关字段
+     * @param {() => Object} [options.getChanges] 当前待保存的服务端格式值
+     * @param {string} [options.resModel]
+     * @param {Object} [options.context]
      */
-    constructor({ getRecord, onFieldChange }) {
+    constructor({ getRecord, onFieldChange, onFieldsChange, getChanges, resModel, context = {} }) {
         this.getRecord = getRecord;
         this.onFieldChange = onFieldChange;
+        this.onFieldsChange = onFieldsChange;
+        this.getChanges = getChanges || (() => this.changes);
+        this.resModel = resModel;
+        this.context = { ...context };
         this.model = { bus: new EventBus() };
         this.invalidFields = new Set();
     }
@@ -64,10 +72,19 @@ export class FieldRecordAdapter {
         return false;
     }
 
+    async flushEditorChanges() {
+        const proms = [];
+        this.model.bus.trigger("NEED_LOCAL_CHANGES", { proms });
+        await Promise.all(proms);
+    }
+
     /**
      * web 的 record.update({ name: value }, { save }) 形式, 移动端的保存由表单统一处理, 这里只转发值
      */
     async update(values) {
+        if (this.onFieldsChange) {
+            return this.onFieldsChange(values);
+        }
         for (const [name, value] of Object.entries(values)) {
             await this.onFieldChange(name, value);
         }
